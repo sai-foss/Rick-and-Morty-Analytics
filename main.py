@@ -1,6 +1,3 @@
-
-import json
-
 import requests
 
 r = requests.get("https://rickandmortyapi.com/api/", timeout=30)
@@ -41,6 +38,11 @@ pipeline = dlt.pipeline(
 # 3. Extract, normalize, and load
 pipeline.run(source)
 
+destination=dlt.destinations.duckdb("data/rick_and_morty.duckdb"),
 
 
+### !!! next to do implement json dump hashing before dlt flattening to "check" if there is any new data, if yes just replace the DB file (with trashcan versioning) since the entirety of the api has so little data.
+
+
+## add duckdb to superset 
 
