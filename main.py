@@ -3,17 +3,44 @@ import json
 
 import requests
 
-r = requests.get("https://rickandmortyapi.com/api/character", params={"status": "alive", "page":2 }, timeout=30)
-# for this POC -> I want to resetict myself to only using the REST API i have plans to do it via graphl for another project. so smaller scope.
-# also I want to REALLY learn REST before moving on to GraphQL so i can appreciate the differences and use cases
+r = requests.get("https://rickandmortyapi.com/api/", timeout=30)
 
-r.raise_for_status()
 
-data = r.json
+if (r.status_code != 200):
+    print("API issue, status code ",r.status_code)
 
-print(data)
 
-print(r)
+import dlt
+from dlt.sources.rest_api import rest_api_source
 
-print(json.dumps(data, indent=2))
+source = rest_api_source({
+    "client": {"base_url": "https://rickandmortyapi.com/api/"},
+    "resources": [
+        {
+          "name": "character",
+          "endpoint": {"path": "character/"},
+        },
+                {
+          "name": "locations",
+          "endpoint": {"path": "location/"},
+        },
+                {
+          "name": "episodes",
+          "endpoint": {"path": "episode/"},
+        },
+    ],
+})
+
+# 2. Point a pipeline at any destination
+pipeline = dlt.pipeline(
+    pipeline_name="rick_and_morty_api",
+    destination="duckdb",
+    dataset_name="rick_and_morty_data",
+)
+
+# 3. Extract, normalize, and load
+pipeline.run(source)
+
+
+
 
