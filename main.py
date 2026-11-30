@@ -8,6 +8,7 @@ if (r.status_code != 200):
 
 
 import dlt
+import duckdb
 from dlt.sources.rest_api import rest_api_source
 
 source = rest_api_source({
@@ -28,18 +29,18 @@ source = rest_api_source({
     ],
 })
 
-# 2. Point a pipeline at any destination
-pipeline = dlt.pipeline(
-    pipeline_name="rick_and_morty_api",
-    destination="duckdb",
-    dataset_name="rick_and_morty_data",
-)
-
-# 3. Extract, normalize, and load
-pipeline.run(source)
-
-destination=dlt.destinations.duckdb("data/rick_and_morty.duckdb"),
-
+# Superset's DuckDB is 1.4.x (its Python 3.10 image can't run DuckDB 2.x), so new files must use the 1.4 format.
+# The setting only applies when the file is created, so dlt must write through this connection.
+with duckdb.connect(
+    "data/rick_and_morty.duckdb",
+    config={"storage_compatibility_version": "v1.4.0"},
+) as con:
+    pipeline = dlt.pipeline(
+        pipeline_name="rick_and_morty_api",
+        destination=dlt.destinations.duckdb(con),
+        dataset_name="rick_and_morty_data",
+    )
+    pipeline.run(source)
 
 ### !!! next to do implement json dump hashing before dlt flattening to "check" if there is any new data, if yes just replace the DB file (with trashcan versioning) since the entirety of the api has so little data.
 
